@@ -851,7 +851,8 @@ object FlutterPluginUtils {
         project: Project,
         buildType: BuildType,
         pluginHandler: PluginHandler,
-        engineVersion: String
+        engineVersion: String,
+        sdkRoot: File? = null
     ) {
         val flutterBuildMode: String = buildModeFor(buildType)
         if (!supportsBuildMode(project, flutterBuildMode)) {
@@ -885,12 +886,22 @@ object FlutterPluginUtils {
         val platforms: List<String> = getTargetPlatforms(project)
         platforms.forEach { platform ->
             val arch: String = formatPlatformString(platform)
-            // Add the `libflutter.so` dependency.
-            addApiDependencies(
-                project,
-                buildType.name,
-                "io.flutter:${arch}_$flutterBuildMode:$engineVersion"
-            )
+            // Only replace the two native ARM release JARs. Keep the upstream embedding.
+            val dependency: Any =
+                if (sdkRoot != null &&
+                    flutterBuildMode == "release" &&
+                    arch in setOf("armeabi_v7a", "arm64_v8a") &&
+                    !shouldProjectUseLocalEngine(project)
+                ) {
+                    val jar = File(sdkRoot, "grand/android/${arch}_release.jar")
+                    if (engineVersion != "1.0.0-4c525dac5ebe5971c5708ef73558ed8edcf4a362" || !jar.isFile) {
+                        throw GradleException("Incomplete Grand Flutter SDK or wrong engine version: $jar")
+                    }
+                    project.files(jar)
+                } else {
+                    "io.flutter:${arch}_$flutterBuildMode:$engineVersion"
+                }
+            addApiDependencies(project, buildType.name, dependency)
         }
     }
 
