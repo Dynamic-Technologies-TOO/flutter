@@ -254,7 +254,8 @@ class FlutterPlugin : Plugin<Project> {
             project!!,
             buildType,
             getPluginHandler(project!!),
-            engineVersion!!
+            engineVersion!!,
+            flutterRoot!!
         )
     }
 

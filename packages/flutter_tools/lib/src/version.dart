@@ -1044,6 +1044,11 @@ class GitTagVersion {
         .reversed
         .toList();
 
+    // A shallow clone of the corporate release only has its own tag.
+    // Keep pub's Flutter constraint tied to the upstream framework version.
+    if (tags.contains('grand-3.44.0-pvr.1')) {
+      return parse('3.44.0');
+    }
     // Check first for a stable tag
     final stableTagPattern = RegExp(r'^\d+\.\d+\.\d+$');
     for (final tag in tags) {

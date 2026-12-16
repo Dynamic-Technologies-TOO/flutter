@@ -1,0 +1,17 @@
+{
+  "abis": {
+    "arm64-v8a": {
+      "build_id": "258026b7ec150db04be99c6e7b2a346a5d34f309",
+      "sha256": "d1ea74ee8ccb8cfb412b401b6db0626c5a4b5b61d26bfa4cc27d6af56cd2ce72"
+    },
+    "armeabi-v7a": {
+      "build_id": "010dcd970737333969c8c62a455484c5a9f42085",
+      "sha256": "f5f3da9ae3676f63cfafc0b84db0f31451c908f7e621f4c2c02f1554f83e8e83"
+    }
+  },
+  "base": "559ffa3f75e7402d65a8def9c28389a9b2e6fe42",
+  "engine": "4c525dac5ebe5971c5708ef73558ed8edcf4a362",
+  "fix": "8151540462a4640265aad4881487330f73fbe9c6",
+  "sdk": "grand-3.44.0-pvr.1",
+  "source": "53c9e639e9417196c7ae655b5f966d3abe3f69e2"
+}
