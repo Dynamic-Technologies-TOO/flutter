@@ -1,0 +1,44 @@
+name: Build Grand Android SDK 3.44.0
+on:
+  push:
+    branches: [build/grand-3.44.0-pvr.1]
+
+permissions:
+  contents: write
+
+concurrency: grand-android-3.44.0-pvr.1
+
+jobs:
+  release:
+    if: github.repository == 'Dynamic-Technologies-TOO/flutter'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      SOURCE: 53c9e639e9417196c7ae655b5f966d3abe3f69e2
+      TAG: grand-3.44.0-pvr.1
+    steps:
+      - name: Provision a clean build directory
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          # Reclaim space only on this disposable VM. Keep the Android SDK and JDK.
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h .
+          git clone --depth 3 --branch grand-3.44.0-src https://github.com/Dynamic-Technologies-TOO/flutter.git flutter
+          cd flutter
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Build both engines and verify APK and AAB from a clean SDK clone
+        working-directory: flutter
+        run: python3 grand/release.py --jobs 3
+      - name: Publish the verified SDK without rewriting existing history
+        working-directory: flutter
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse "$TAG^")" = 'f205e169e9de4e177e6f6179e72ad1992de55d25'
+          git -c 'credential.helper=!gh auth git-credential' push --atomic \
+            https://github.com/Dynamic-Technologies-TOO/flutter.git \
+            "refs/tags/$TAG:refs/heads/grand-3.44.0" "refs/tags/$TAG:refs/tags/$TAG"
